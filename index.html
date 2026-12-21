@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b35"><meta name="description" content="Buku rekod jualan, deposit syarikat dan stok tangki FuelAccount Manager."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png" type="image/png"><title>FuelAccount Manager V2.5</title>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b35"><meta name="description" content="Buku rekod jualan, deposit syarikat dan stok tangki FuelAccount Manager."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png" type="image/png"><title>FuelAccount Manager V3.0</title>
 <style>
 :root{--g:#123b35;--g2:#1d6658;--bg:#f3f6f5;--ink:#182321;--muted:#687572;--line:#e1e9e6;--red:#b33b32}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{background:var(--g);color:#fff;padding:17px max(14px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;gap:10px;align-items:center}h1{font-size:19px;margin:0}header small{opacity:.8}main{max-width:1120px;margin:auto;padding:16px 12px 70px}
@@ -8,7 +8,7 @@ nav{display:flex;gap:7px;overflow:auto;padding:4px 0 14px}button{border:0;border
 .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{margin-bottom:7px}label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,select{width:100%;padding:10px;border:1px solid #cad6d2;border-radius:9px;background:white;font:inherit;color:var(--ink)}.full{grid-column:1/-1}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted)}.muted{color:var(--muted)}.notice{background:#fff6df;border:1px solid #f0dfb1;color:#725014;border-radius:10px;padding:10px;font-size:13px;margin-bottom:13px}.tag{font-size:11px;border-radius:20px;padding:4px 8px;background:#e8f2ee;color:var(--g2)}.hidden{display:none!important}.empty{text-align:center;padding:18px;color:var(--muted)}.actions{display:flex;gap:7px;flex-wrap:wrap}.pillrow{display:flex;gap:7px;flex-wrap:wrap}.pillrow span{padding:7px 9px;background:#edf3f1;border-radius:8px;font-size:12px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}header{align-items:flex-start;flex-direction:column}.metric strong{font-size:20px}}
 </style></head><body>
-<header><div><h1>⛽ FuelAccount Manager</h1><small>V2.5 • Jualan Petrol + Diesel • Multi-tangki</small></div><div class="row"><button id="installBtn" class="small hidden" type="button">Pasang aplikasi</button><span class="tag">PWA • OFFLINE • DATA SETEMPAT</span></div></header>
+<header><div><h1>⛽ FuelAccount Manager</h1><small>V3.0 • Full Admin Control • Multi-tangki</small></div><div class="row"><button id="installBtn" class="small hidden" type="button">Pasang aplikasi</button><span class="tag">PWA • OFFLINE • DATA SETEMPAT</span></div></header>
 <main>
 <div class="notice"><b>Nota ujian:</b> Sistem ini prototaip setempat. PIN admin asas bukan keselamatan gred produksi. Data hanya pada browser/peranti ini. Gunakan data demo dan dapatkan kelulusan pengurusan sebelum memasukkan data operasi sebenar. Bukan pengganti POS atau sistem rasmi stesen.</div>
 <nav id="nav"><button class="active" data-tab="dash">Dashboard</button><button data-tab="sale">Rekod jualan</button><button data-tab="companies">Syarikat & deposit</button><button data-tab="tanks">Tangki & stok</button><button data-tab="history">Sejarah</button><button data-tab="reports">Laporan</button><button data-tab="admin">Admin</button><button data-tab="backup">Sandaran</button></nav>
@@ -52,8 +52,8 @@ nav{display:flex;gap:7px;overflow:auto;padding:4px 0 14px}button{border:0;border
 <script>
 const KEY='fam_v21';const $=id=>document.getElementById(id),money=n=>'RM'+(Number(n)||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}),fmt=n=>(Number(n)||0).toLocaleString('en-MY',{maximumFractionDigits:3}),now=()=>{let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)},today=()=>new Date().toISOString().slice(0,10),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function demo(){return {settings:{prices:{diesel:3,petrol:2.05},adminPin:'1234'},companies:[{id:'c1',name:'Syarikat Demo Logistics',ref:'DEMO-001',opening:10000,price:3,topups:[{amount:1000,date:now()}]}],tanks:[{id:'t1',name:'Tangki Diesel A',fuel:'diesel',capacity:30000,opening:25000},{id:'t2',name:'Tangki Diesel B',fuel:'diesel',capacity:20000,opening:12000},{id:'t3',name:'Tangki Petrol A',fuel:'petrol',capacity:15000,opening:9000}],moves:[],sales:[{id:'s1',kind:'account',fuel:'diesel',company:'c1',tank:'t1',date:now(),vehicle:'QAA1234',driver:'Ali Demo',litres:200,price:3,total:600,payment:'Akaun deposit',receipt:'DEMO-001',staff:'Admin Demo'},{id:'s2',kind:'cash',fuel:'petrol',company:'',tank:'t3',date:now(),vehicle:'QAB5678',driver:'Pelanggan Demo',litres:30,price:2.05,total:61.5,payment:'Tunai',receipt:'DEMO-002',staff:'Operator Demo'}]}}
-let db;try{db=JSON.parse(localStorage.getItem(KEY))||demo()}catch(e){db=demo()}db.settings=db.settings||{prices:{diesel:3,petrol:2.05},adminPin:'1234'};db.settings.prices=db.settings.prices||{diesel:3,petrol:2.05};db.moves=db.moves||[];db.sales=db.sales||[];db.tanks=db.tanks||[];db.companies=db.companies||[];let admin=false;
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}function cn(id){return db.companies.find(c=>c.id===id)?.name||'Pelanggan biasa'}function tn(id){return db.tanks.find(t=>t.id===id)?.name||'—'}function dep(c){return c.opening+(c.topups||[]).reduce((s,x)=>s+x.amount,0)-db.sales.filter(x=>x.kind==='account'&&x.company===c.id).reduce((s,x)=>s+x.total,0)}function stock(t){return t.opening+db.moves.filter(m=>m.tank===t.id).reduce((s,m)=>s+m.litres,0)-db.sales.filter(x=>x.tank===t.id).reduce((s,x)=>s+x.litres,0)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||demo()}catch(e){db=demo()}db.settings=db.settings||{prices:{diesel:3,petrol:2.05},adminPin:'1234'};db.settings.prices=db.settings.prices||{diesel:3,petrol:2.05};db.moves=db.moves||[];db.sales=db.sales||[];db.tanks=db.tanks||[];db.companies=db.companies||[];db.audit=db.audit||[];let admin=false;
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}function auditLog(msg){db.audit=db.audit||[];db.audit.unshift({date:now(),message:msg});db.audit=db.audit.slice(0,100);}function cn(id){return db.companies.find(c=>c.id===id)?.name||'Pelanggan biasa'}function tn(id){return db.tanks.find(t=>t.id===id)?.name||'—'}function dep(c){return c.opening+(c.topups||[]).reduce((s,x)=>s+x.amount,0)-db.sales.filter(x=>x.kind==='account'&&x.company===c.id).reduce((s,x)=>s+x.total,0)}function stock(t){return t.opening+db.moves.filter(m=>m.tank===t.id).reduce((s,m)=>s+m.litres,0)-db.sales.filter(x=>x.tank===t.id).reduce((s,x)=>s+x.litres,0)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='reports')report()}
 $('nav').onclick=e=>{let b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)};
 function fill(){let co=db.companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''),ta=db.tanks.map(t=>`<option value="${t.id}">${esc(t.name)} (${t.fuel})</option>`).join('');$('saleCompany').innerHTML=co||'<option value="">Tiada syarikat</option>';$('adminCompany').innerHTML=co||'<option value="">Tiada syarikat</option>';['saleTank','moveTank'].forEach(id=>$(id).innerHTML=ta||'<option value="">Daftar tangki dahulu</option>')}
@@ -61,7 +61,7 @@ function render(){fill();let day=db.sales.filter(s=>s.date.slice(0,10)===today()
 $('dashTankRows').innerHTML=db.tanks.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.fuel}</td><td>${fmt(t.capacity)} L</td><td>${fmt(stock(t))} L</td><td>${(stock(t)/t.capacity*100).toFixed(1)}%</td></tr>`).join('')||'<tr><td colspan="5">Tiada tangki</td></tr>';
 $('dashSalesRows').innerHTML=db.sales.slice().reverse().slice(0,12).map(s=>`<tr><td>${esc(s.date.replace('T',' '))}</td><td>${s.kind==='account'?'Akaun':'Tunai/biasa'}</td><td>${s.fuel}</td><td>${esc(cn(s.company))}</td><td>${esc(s.vehicle)}</td><td>${fmt(s.litres)}</td><td>${money(s.total)}</td></tr>`).join('');
 $('companyRows').innerHTML=db.companies.map(c=>`<tr><td>${esc(c.name)}</td><td>${money(c.opening)}</td><td>${money((c.topups||[]).reduce((a,x)=>a+x.amount,0))}</td><td>${money(db.sales.filter(s=>s.kind==='account'&&s.company===c.id).reduce((a,x)=>a+x.total,0))}</td><td>${money(dep(c))}</td><td><button class="small" onclick="adminDeposit('${c.id}')">Admin deposit</button></td></tr>`).join('');
-$('tankRows').innerHTML=db.tanks.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.fuel}</td><td>${fmt(t.capacity)}</td><td>${fmt(stock(t))}</td><td>${fmt(t.capacity-stock(t))}</td><td>${(stock(t)/t.capacity*100).toFixed(1)}%</td></tr>`).join('');renderHistory();preview()}
+$('tankRows').innerHTML=db.tanks.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.fuel}</td><td>${fmt(t.capacity)}</td><td>${fmt(stock(t))}</td><td>${fmt(t.capacity-stock(t))}</td><td>${(stock(t)/t.capacity*100).toFixed(1)}%</td></tr>`).join('');renderHistory();preview();renderAdminTables()}
 $('companyForm').onsubmit=e=>{e.preventDefault();db.companies.push({id:uid(),name:$('coName').value.trim(),ref:$('coRef').value.trim(),opening:+$('coDeposit').value,price:+$('coPrice').value,topups:[]});save();e.target.reset();render();alert('Syarikat didaftarkan.')};
 $('tankForm').onsubmit=e=>{e.preventDefault();let cap=+$('tankCap').value,op=+$('tankOpen').value;if(op>cap)return alert('Stok awal melebihi kapasiti.');db.tanks.push({id:uid(),name:$('tankName').value.trim(),fuel:$('tankFuel').value,capacity:cap,opening:op});save();e.target.reset();render();alert('Tangki ditambah.')};
 $('moveForm').onsubmit=e=>{e.preventDefault();let t=db.tanks.find(x=>x.id===$('moveTank').value),v=+$('moveLitres').value;if(!t||!Number.isFinite(v)||v===0)return alert('Semak tangki/liter.');if(stock(t)+v<0||stock(t)+v>t.capacity)return alert('Stok selepas pergerakan di luar kapasiti tangki.');db.moves.push({id:uid(),tank:t.id,type:$('moveType').value,litres:v,date:now(),note:$('moveNote').value});save();e.target.reset();render();alert('Stok dikemas kini.')};
@@ -126,7 +126,7 @@ function csv(){
  const blob=zipStore(files),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fuelaccount-laporan.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 
-function unlock(){if($('adminPinInput').value===db.settings.adminPin){admin=true;$('adminLocked').classList.add('hidden');$('adminPanel').classList.remove('hidden');$('dieselPrice').value=db.settings.prices.diesel;$('petrolPrice').value=db.settings.prices.petrol;syncAdminCompany();alert('Akses admin dibuka.')}else alert('PIN salah.')}
+function unlock(){if($('adminPinInput').value===db.settings.adminPin){admin=true;$('adminLocked').classList.add('hidden');$('adminPanel').classList.remove('hidden');$('dieselPrice').value=db.settings.prices.diesel;$('petrolPrice').value=db.settings.prices.petrol;syncAdminCompany();renderAdminTables();alert('Akses admin dibuka.')}else alert('PIN salah.')}
 function lockAdmin(){admin=false;$('adminPanel').classList.add('hidden');$('adminLocked').classList.remove('hidden');$('adminPinInput').value=''}
 function needAdmin(){if(!admin){alert('Log masuk sebagai admin dahulu.');return false}return true}
 $('priceForm').onsubmit=e=>{e.preventDefault();if(!needAdmin())return;let d=+$('dieselPrice').value,p=+$('petrolPrice').value;if(d<=0||p<=0)return alert('Harga mesti lebih daripada sifar.');db.settings.prices={diesel:d,petrol:p};save();alert('Harga baharu disimpan. Harga transaksi lama tidak berubah.')}
@@ -135,6 +135,84 @@ $('adminCompany').onchange=syncAdminCompany;
 function setOpening(){if(!needAdmin())return;let c=db.companies.find(c=>c.id===$('adminCompany').value),v=+$('adminOpening').value;if(!c||v<0)return alert('Semak syarikat dan jumlah deposit.');if(!confirm('Tetapkan deposit pembukaan baharu? Tindakan ini mengubah pengiraan baki akaun.'))return;c.opening=v;save();render();syncAdminCompany();alert('Deposit pembukaan dikemas kini.')}
 function topup(){if(!needAdmin())return;let c=db.companies.find(c=>c.id===$('adminCompany').value),v=+$('adminTopup').value;if(!c||v<=0)return alert('Masukkan jumlah deposit tambahan.');c.topups=c.topups||[];c.topups.push({amount:v,date:now(),by:'Admin'});$('adminTopup').value='';save();render();alert('Deposit tambahan direkodkan.')}
 function adminDeposit(id){if(!admin){alert('Fungsi deposit ini memerlukan akses admin. Buka menu Admin dahulu.');tab('admin');return} $('adminCompany').value=id;syncAdminCompany();tab('admin')}
+
+function renderAdminTables(){
+ if(!$('adminCompanyRows'))return;
+ $('adminCompanyRows').innerHTML=db.companies.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.ref||'')}</td><td>${money(c.opening)}</td><td><div class="actions"><button class="small" onclick="editCompany('${c.id}')">Edit</button><button class="small danger" onclick="deleteCompany('${c.id}')">Padam</button></div></td></tr>`).join('')||'<tr><td colspan="4">Tiada syarikat</td></tr>';
+ $('adminTankRows').innerHTML=db.tanks.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.fuel}</td><td>${fmt(t.capacity)} L</td><td>${fmt(t.opening)} L</td><td><div class="actions"><button class="small" onclick="editTank('${t.id}')">Edit</button><button class="small danger" onclick="deleteTank('${t.id}')">Padam</button></div></td></tr>`).join('')||'<tr><td colspan="5">Tiada tangki</td></tr>';
+ $('adminSaleRows').innerHTML=db.sales.slice().reverse().map(s=>`<tr><td>${esc((s.date||'').replace('T',' '))}</td><td>${s.kind==='account'?'Akaun':'Tunai'}</td><td>${s.fuel}</td><td>${esc(cn(s.company))}</td><td>${esc(s.vehicle||'')}</td><td>${fmt(s.litres)} L</td><td>${money(s.total)}</td><td><div class="actions"><button class="small" onclick="editSale('${s.id}')">Edit</button><button class="small danger" onclick="deleteSale('${s.id}')">Padam</button></div></td></tr>`).join('')||'<tr><td colspan="8">Tiada transaksi</td></tr>';
+ $('adminMoveRows').innerHTML=db.moves.slice().reverse().map(m=>`<tr><td>${esc((m.date||'').replace('T',' '))}</td><td>${esc(tn(m.tank))}</td><td>${m.type==='delivery'?'Penghantaran':'Pelarasan'}</td><td>${fmt(m.litres)} L</td><td>${esc(m.note||'')}</td><td><div class="actions"><button class="small" onclick="editMove('${m.id}')">Edit</button><button class="small danger" onclick="deleteMove('${m.id}')">Padam</button></div></td></tr>`).join('')||'<tr><td colspan="6">Tiada pergerakan stok</td></tr>';
+ $('adminAuditRows').innerHTML=(db.audit||[]).map(a=>`<tr><td>${esc((a.date||'').replace('T',' '))}</td><td>${esc(a.message)}</td></tr>`).join('')||'<tr><td colspan="2">Belum ada aktiviti</td></tr>';
+}
+function adminRefresh(msg){if(msg)auditLog(msg);save();render();renderAdminTables();syncAdminCompany()}
+function editCompany(id){
+ if(!needAdmin())return;let c=db.companies.find(x=>x.id===id);if(!c)return;
+ let name=prompt('Nama syarikat:',c.name);if(name===null)return;if(!name.trim())return alert('Nama syarikat tidak boleh kosong.');
+ let ref=prompt('No. akaun / rujukan:',c.ref||'');if(ref===null)return;
+ let opening=prompt('Deposit pembukaan (RM):',c.opening);if(opening===null)return;opening=Number(opening);if(!Number.isFinite(opening)||opening<0)return alert('Deposit tidak sah.');
+ let tops=prompt('Senarai deposit tambahan dalam format JSON (ubah jika perlu):',JSON.stringify(c.topups||[]));if(tops===null)return;try{tops=JSON.parse(tops);if(!Array.isArray(tops)||tops.some(x=>!Number.isFinite(Number(x.amount))||Number(x.amount)<0))throw 0;}catch(e){return alert('Format deposit tambahan tidak sah. Contoh: [{"amount":500,"date":"2026-12-20T10:00","by":"Admin"}]');}
+ c.name=name.trim();c.ref=ref.trim();c.opening=opening;c.topups=tops;adminRefresh('Edit maklumat syarikat: '+c.name);
+}
+function deleteCompany(id){
+ if(!needAdmin())return;let c=db.companies.find(x=>x.id===id);if(!c)return;
+ if(db.sales.some(s=>s.company===id))return alert('Tidak boleh padam: syarikat ini masih mempunyai transaksi jualan. Edit atau padam transaksi berkaitan dahulu.');
+ if(!confirm('Padam syarikat '+c.name+'? Tindakan ini tidak boleh dibatalkan.'))return;
+ db.companies=db.companies.filter(x=>x.id!==id);adminRefresh('Padam syarikat: '+c.name);
+}
+function editTank(id){
+ if(!needAdmin())return;let t=db.tanks.find(x=>x.id===id);if(!t)return;
+ let name=prompt('Nama tangki:',t.name);if(name===null)return;if(!name.trim())return alert('Nama tangki diperlukan.');
+ let fuel=prompt('Jenis bahan api (diesel atau petrol):',t.fuel);if(fuel===null)return;fuel=fuel.toLowerCase();if(!['diesel','petrol'].includes(fuel))return alert('Jenis bahan api mesti diesel atau petrol.');
+ let cap=Number(prompt('Kapasiti tangki (L):',t.capacity));if(!Number.isFinite(cap)||cap<=0)return alert('Kapasiti tidak sah.');
+ let opening=Number(prompt('Stok awal tangki (L):',t.opening));if(!Number.isFinite(opening)||opening<0)return alert('Stok awal tidak sah.');
+ if(db.sales.some(s=>s.tank===id)&&db.sales.some(s=>s.tank===id&&s.fuel!==fuel))return alert('Jenis bahan api tidak boleh ditukar kerana tangki mempunyai transaksi lama yang berlainan.');
+ t.name=name.trim();t.fuel=fuel;t.capacity=cap;t.opening=opening;adminRefresh('Edit tangki: '+t.name);
+}
+function deleteTank(id){
+ if(!needAdmin())return;let t=db.tanks.find(x=>x.id===id);if(!t)return;
+ if(db.sales.some(s=>s.tank===id)||db.moves.some(m=>m.tank===id))return alert('Tidak boleh padam: tangki masih mempunyai rekod jualan atau pergerakan stok. Padam rekod berkaitan dahulu.');
+ if(!confirm('Padam tangki '+t.name+'?'))return;db.tanks=db.tanks.filter(x=>x.id!==id);adminRefresh('Padam tangki: '+t.name);
+}
+function editSale(id){
+ if(!needAdmin())return;let s=db.sales.find(x=>x.id===id);if(!s)return;
+ let date=prompt('Tarikh & masa (YYYY-MM-DDTHH:MM):',s.date);if(date===null)return;
+ let kind=prompt('Jenis (cash atau account):',s.kind);if(kind===null)return;kind=kind.toLowerCase();if(!['cash','account'].includes(kind))return alert('Jenis mesti cash atau account.');
+ let fuel=prompt('Produk (diesel atau petrol):',s.fuel);if(fuel===null)return;fuel=fuel.toLowerCase();if(!['diesel','petrol'].includes(fuel))return alert('Produk tidak sah.');
+ let company=s.company||'';if(kind==='account'){company=prompt('ID syarikat akaun ('+db.companies.map(c=>c.id+': '+c.name).join('; ')+'):',company);if(company===null)return;if(!db.companies.some(c=>c.id===company))return alert('ID syarikat tidak ditemui.');if(fuel!=='diesel')return alert('Jualan akaun deposit hanya untuk diesel.');}else company='';
+ let tank=prompt('ID tangki ('+db.tanks.map(t=>t.id+': '+t.name).join('; ')+'):',s.tank);if(tank===null)return;if(!db.tanks.some(t=>t.id===tank&&t.fuel===fuel))return alert('ID tangki tidak sah atau produk tidak sepadan.');
+ let litres=Number(prompt('Liter sebenar:',s.litres));if(!Number.isFinite(litres)||litres<=0)return alert('Liter tidak sah.');
+ let price=Number(prompt('Harga seliter (RM):',s.price));if(!Number.isFinite(price)||price<=0)return alert('Harga tidak sah.');
+ let vehicle=prompt('No. kenderaan:',s.vehicle||'');if(vehicle===null)return;
+ let driver=prompt('Pemandu / pelanggan:',s.driver||'');if(driver===null)return;
+ let payment=prompt('Kaedah bayaran:',s.payment||'');if(payment===null)return;
+ let receipt=prompt('No. resit / rujukan:',s.receipt||'');if(receipt===null)return;
+ let staff=prompt('Pekerja merekod:',s.staff||'');if(staff===null)return;
+ let old={...s};Object.assign(s,{date,kind,fuel,company,tank,litres,price,total:Number((litres*price).toFixed(2)),vehicle:vehicle.trim().toUpperCase(),driver,payment,receipt,staff});
+ let c=db.companies.find(x=>x.id===company),t=db.tanks.find(x=>x.id===tank);
+ if(kind==='account'&&c&&dep(c)<-0.001){Object.assign(s,old);return alert('Perubahan ini menyebabkan baki deposit negatif. Semak jumlah deposit atau transaksi lain dahulu.');}
+ if(t&&stock(t)<-0.001){Object.assign(s,old);return alert('Perubahan ini menyebabkan stok tangki negatif. Semak stok/pergerakan dahulu.');}
+ adminRefresh('Edit transaksi jualan '+id);
+}
+function deleteSale(id){
+ if(!needAdmin())return;let s=db.sales.find(x=>x.id===id);if(!s)return;
+ if(!confirm('Padam transaksi ini? Baki deposit dan stok tangki akan dikira semula.'))return;
+ db.sales=db.sales.filter(x=>x.id!==id);adminRefresh('Padam transaksi jualan '+id);
+}
+function editMove(id){
+ if(!needAdmin())return;let m=db.moves.find(x=>x.id===id);if(!m)return;
+ let tank=prompt('ID tangki ('+db.tanks.map(t=>t.id+': '+t.name).join('; ')+'):',m.tank);if(tank===null)return;if(!db.tanks.some(t=>t.id===tank))return alert('Tangki tidak ditemui.');
+ let litres=Number(prompt('Liter (+/-):',m.litres));if(!Number.isFinite(litres)||litres===0)return alert('Liter tidak sah.');
+ let note=prompt('Catatan / rujukan:',m.note||'');if(note===null)return;
+ let old={...m};Object.assign(m,{tank,litres,note});
+ let t=db.tanks.find(x=>x.id===tank);if(stock(t)<-0.001||stock(t)>t.capacity+0.001){Object.assign(m,old);return alert('Pergerakan ini menyebabkan stok di luar kapasiti tangki.');}
+ adminRefresh('Edit pergerakan stok '+id);
+}
+function deleteMove(id){
+ if(!needAdmin())return;let m=db.moves.find(x=>x.id===id);if(!m)return;
+ if(!confirm('Padam pergerakan stok ini? Stok tangki akan dikira semula.'))return;
+ db.moves=db.moves.filter(x=>x.id!==id);adminRefresh('Padam pergerakan stok '+id);
+}
+
 function changePin(){if(!needAdmin())return;let a=$('newPin').value,b=$('newPin2').value;if(a.length<4||a!==b)return alert('PIN mesti sekurang-kurangnya 4 aksara dan kedua-duanya sama.');db.settings.adminPin=a;save();$('newPin').value='';$('newPin2').value='';alert('PIN admin ditukar.')}
 function download(n,t,c){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([c],{type:t}));a.href=u;a.download=n;a.click();URL.revokeObjectURL(u)}
 function backup(){download('fuelaccount-v21-backup.json','application/json',JSON.stringify(db,null,2))}
